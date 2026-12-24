@@ -15,16 +15,18 @@ if faltando := {e for item in perguntas for e in item["esperado"]} - ids:
 
 
 def posicao(item, modo):
-    achados = [t["id"] for _, t in buscar(item["pergunta"], indice, k=len(indice[0]), modo=modo)]
+    # Os termos foram gerados pela Groq uma vez e gravados, para a medição ser grátis e repetível.
+    opcoes = {"termos": item["termos"]} if modo == "com termos" else {"modo": modo}
+    achados = [t["id"] for _, t in buscar(item["pergunta"], indice, k=len(indice[0]), **opcoes)]
     return min(achados.index(e) for e in item["esperado"]) + 1
 
 
-MODOS = ("significado", "palavra", "hibrida")
+MODOS = ("significado", "palavra", "hibrida", "com termos")
 posicoes = {modo: [posicao(item, modo) for item in perguntas] for modo in MODOS}
 
 print(f"{len(ids)} seções, {len(indice[0])} trechos, {len(perguntas)} perguntas\n")
 print("Posição da seção certa em cada busca:")
-print("signif.  palavra  híbrida")
+print("signif.  palavra  híbrida  +termos")
 for item, *linha in zip(perguntas, *posicoes.values()):
     print("".join(f"{p:>5}    " for p in linha) + item["pergunta"])
 

@@ -55,6 +55,17 @@ def test_busca_junta_significado_e_palavra(monkeypatch):
     assert ordem("hibrida") == ["perto phpstan", "igual"]
 
 
+def test_termos_tecnicos_acham_trecho_com_outro_vocabulario(monkeypatch):
+    monkeypatch.setattr(rag, "embutir", lambda textos: np.array([[1.0, 0.0]]))
+    trechos = [{"texto": t} for t in ("cartão", "testar restore do backup")]
+    indice = trechos, np.array([[1.0, 0.0], [0.8, 0.6]])
+    termos = rag.termos_tecnicos("recuperar dados", cliente_falso("stop", "backup\n restore "))
+
+    assert termos == "backup restore"
+    assert rag.buscar("recuperar dados", indice, k=1)[0][1] == trechos[0]
+    assert rag.buscar("recuperar dados", indice, k=1, termos=termos)[0][1] == trechos[1]
+
+
 def cliente_falso(motivo, conteudo=""):
     escolha = Obj(finish_reason=motivo, message=Obj(content=conteudo))
     completions = Obj(create=lambda **_: Obj(choices=[escolha]))

@@ -16,7 +16,7 @@ Na primeira execução, o modelo de embeddings é baixado do Hugging Face. Depoi
 ```powershell
 .\.venv\Scripts\python rag.py            # perguntas e respostas
 .\.venv\Scripts\python avaliar.py        # mede a busca, sem usar a API
-.\.venv\Scripts\python avaliar_respostas.py  # mede as respostas; 10 perguntas na Groq, pouco mais de 1 minuto
+.\.venv\Scripts\python avaliar_respostas.py  # mede as respostas; 10 perguntas, 20 chamadas à Groq
 .\.venv\Scripts\python -m pytest -q      # testes
 ```
 
@@ -26,14 +26,15 @@ As respostas usam o plano gratuito da [Groq](https://console.groq.com), que roda
 [Environment]::SetEnvironmentVariable('GROQ_API_KEY', (Read-Host 'Chave da Groq'), 'User')
 ```
 
-Depois abra um terminal novo. Sem a chave, o programa mostra só os trechos encontrados. Com ela, a pergunta e os 5 trechos são enviados à Groq. O plano gratuito tem [limite de uso](https://console.groq.com/settings/limits) por minuto e por dia.
+Depois abra um terminal novo. Sem a chave, o programa busca só com a pergunta e mostra os trechos encontrados. Com ela, a pergunta e os 5 trechos são enviados à Groq. Cada pergunta gasta 2 chamadas, e o plano gratuito permite 100 por dia (veja seus [limites](https://console.groq.com/settings/limits)).
 
 ## Como funciona
 
 1. `dividir`: separa cada documento em trechos, um por seção.
 2. `indexar`: transforma cada trecho em um vetor que representa o significado.
-3. `buscar`: junta duas ordens de resultado, a dos vetores mais parecidos com o da pergunta (significado) e a das palavras em comum, em que as raras valem mais (BM25).
-4. `responder`: entrega esses trechos numerados ao LLM, que indica quais sustentam cada frase. O código descarta números que não existem, mas não verifica se o trecho confirma a frase.
+3. `termos_tecnicos`: pede ao LLM as palavras que a documentação usaria. Quem pergunta diz "recuperar os dados"; o documento diz "restore" e "backup".
+4. `buscar`: junta duas ordens de resultado, a dos vetores mais parecidos com o da pergunta (significado) e a das palavras em comum, em que as raras valem mais (BM25). Os termos técnicos entram só na segunda.
+5. `responder`: entrega esses trechos numerados ao LLM, que indica quais sustentam cada frase. O código descarta números que não existem, mas não verifica se o trecho confirma a frase.
 
 ## Resultado da busca (23/12/2026)
 
@@ -43,16 +44,20 @@ Depois abra um terminal novo. Sem a chave, o programa mostra só os trechos enco
 |---|---|---|---|---|---|
 | Linguagem comum (20) | significado | 60% | 80% | 95% | 0,72 |
 | | palavra | 55% | 60% | 60% | 0,62 |
-| | **híbrida** | 60% | 85% | 90% | 0,73 |
+| | híbrida | 60% | 80% | 90% | 0,73 |
+| | **híbrida com termos** | 75% | 95% | 95% | 0,83 |
 | Termo exato (8) | significado | 38% | 38% | 50% | 0,46 |
 | | palavra | 50% | 88% | 100% | 0,70 |
-| | **híbrida** | 62% | 88% | 88% | 0,77 |
+| | híbrida | 62% | 88% | 88% | 0,77 |
+| | **híbrida com termos** | 50% | 88% | 100% | 0,72 |
 
-A híbrida é o padrão porque melhora muito os termos exatos (códigos, nomes de função) e empata na linguagem comum. São poucas perguntas: uma a mais ou a menos muda o resultado em 5 pontos no primeiro grupo e em 12 no segundo.
+A híbrida com termos é o padrão: põe a seção certa entre as 5 primeiras em 27 das 28 perguntas, contra 25 da híbrida. Em troca, gasta uma chamada a mais, às vezes tira a seção certa do 1º lugar e varia, porque o LLM não repete sempre os mesmos termos. `avaliar.py` usa os termos gravados em `perguntas.json`, então é grátis e repetível, mas não percebe mudanças em `INSTRUCAO_TERMOS`: nesse caso, gere os termos de novo. São poucas perguntas: uma a mais ou a menos muda o resultado em 5 pontos no primeiro grupo e em 12 no segundo.
 
 Rode `avaliar.py` antes e depois de cada mudança na busca para saber se ela ajudou.
 
 ## Resultado das respostas (23/12/2026)
+
+Medido antes dos termos técnicos; falta repetir com eles.
 
 `avaliar_respostas.py` confere cada resposta com `respostas.json`: fatos que precisam aparecer (`deve`), erros que não podem aparecer (`nao_pode`) e a seção que precisa ser citada (`fonte`; `null` quando os documentos não respondem).
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import groq
 
-from rag import buscar, indexar, palavras, responder
+from rag import buscar, indexar, palavras, responder, termos_tecnicos
 
 
 # Os padrões de respostas.json são comparados com o texto em minúsculas, sem acento nem pontuação.
@@ -34,8 +34,9 @@ def main():
 
     total = {"certa": 0, "falha da busca": 0, "falha do modelo": 0, "sem resposta da Groq": 0}
     for caso in casos:
-        trechos = [t for _, t in buscar(caso["pergunta"], indice)]
         try:
+            termos = termos_tecnicos(caso["pergunta"], cliente)
+            trechos = [t for _, t in buscar(caso["pergunta"], indice, termos=termos)]
             resposta = responder(caso["pergunta"], trechos, cliente)
         except groq.APIError as erro:
             total["sem resposta da Groq"] += 1
