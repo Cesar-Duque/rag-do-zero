@@ -11,7 +11,7 @@ from pathlib import Path
 import groq
 import numpy as np
 
-PASTA = Path(r"C:\dev\engineering-knowledge-base\docs\knowledge")
+PASTA = Path(__file__).with_name("exemplos")
 MODELO_EMBEDDING = "intfloat/multilingual-e5-small"
 MODELO_LLM = "openai/gpt-oss-120b"  # modelo aberto, hospedado pela Groq
 LIMITE = 1200  # caracteres por trecho; o modelo de embeddings ignora o que passa de 512 tokens
@@ -211,7 +211,7 @@ def responder(pergunta, trechos, cliente):
 
 def main():
     print("Lendo os documentos...")
-    indice = indexar()
+    indice = indexar(*sys.argv[1:2])  # sem argumento, usa os exemplos
     print(f"{len(indice[0])} trechos prontos. Enter vazio encerra.")
     while pergunta := input("\nPergunta: ").strip():
         termos = ""

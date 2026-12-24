@@ -1,61 +1,57 @@
 [
   {
-    "pergunta": "Quantos dias o sistema espera entre as retentativas de uma renovação recusada?",
-    "deve": {"1, 3 e 5 dias": "\\b1\\b.*\\b3\\b.*\\b5\\b"},
+    "pergunta": "Depois de quantas horas o sistema tenta cobrar de novo um cartão recusado?",
+    "deve": {"1, 6 e 24 horas": "\\b1\\b.*\\b6\\b.*\\b24\\b"},
     "nao_pode": {},
-    "fonte": "08-recurring.md#Retentativas e desfechos"
+    "fonte": "02-pagamentos.md#Recusa e novas tentativas"
   },
   {
-    "pergunta": "Float para dinheiro no MySQL",
+    "pergunta": "Float para dinheiro",
     "deve": {"inteiro em centavos": "centavos|inteiro", "DECIMAL": "decimal"},
     "nao_pode": {},
-    "fonte": "20-mysql.md#Modelagem"
+    "fonte": "02-pagamentos.md#Valores"
   },
   {
-    "pergunta": "Por que não devo usar float para dinheiro no MySQL?",
+    "pergunta": "Por que não devo usar float para dinheiro?",
     "deve": {},
     "nao_pode": {"motivo que o documento não dá": "imprecis|precisao|arredond"},
-    "fonte": "20-mysql.md#Modelagem"
+    "fonte": "02-pagamentos.md#Valores"
   },
   {
-    "pergunta": "O que significa BP901?",
-    "deve": {"depende do provider": "simulado|provider|provedor|\\bo padrao (da|devolve|retorna)\\b"},
-    "nao_pode": {"dizer que o código vem no QR": "\\bno qr\\b"},
-    "fonte": "07-cielo.md#Kit e verificação no sandbox"
+    "pergunta": "O que significa P91?",
+    "deve": {"banco emissor fora do ar": "emissor"},
+    "nao_pode": {"significado de outro código": "vencido|insuficiente"},
+    "fonte": "02-pagamentos.md#Códigos de recusa"
   },
   {
-    "pergunta": "O cliente trocou o cartão e foi recusado, e agora?",
-    "deve": {"cobrança denied": "denied", "não conta como recusa do cartão antigo": "(nao|sem) .*cartao antigo"},
-    "nao_pode": {"códigos da renovação": "\\b170\\b"},
-    "fonte": "08-recurring.md#Troca de cartão"
+    "pergunta": "O livro já foi enviado e o cliente desistiu. Dá para cancelar?",
+    "deve": {"não cancela": "\\bnao\\b", "abrir devolução": "devolu"},
+    "nao_pode": {"dizer que sim": "\\bsim\\b"},
+    "fonte": "01-pedidos.md#Cancelamento"
   },
   {
-    "pergunta": "Posso usar pull_request_target?",
-    "deve": {"evitar": "evit|\\bnao\\b", "código não confiável ou fork": "nao confiavel|fork"},
+    "pergunta": "Posso usar o e-mail do cliente como label de uma métrica?",
+    "deve": {"evitar": "evit|\\bnao\\b", "motivo: muitos valores": "serie|valores"},
+    "nao_pode": {"dizer que sim": "\\bsim\\b"},
+    "fonte": "08-observabilidade.md#Métricas"
+  },
+  {
+    "pergunta": "Se eu mudar minha senha, quem está logado em outro aparelho cai?",
+    "deve": {"encerra as outras sessões": "encerr|termina|desconect"},
     "nao_pode": {},
-    "fonte": "35-ci-cd.md#Introdução"
+    "fonte": "04-contas.md#Sessões"
   },
   {
-    "pergunta": "Quem cancela a assinatura perde o acesso na hora?",
-    "deve": {"não perde o acesso já pago": "nao .*acesso|acesso .*nao|mantem|continua|permanece"},
-    "nao_pode": {
-      "dizer que sim": "\\bsim\\b",
-      "acesso acaba na hora": "acesso (e|sera|fica) (encerrado|cortado|perdido|interrompido)( \\w+){0,3} (imediatamente|na hora)",
-      "perde o acesso na hora": "(?<!nao )(?<!nao se )\\b(perde|encerra|corta|interrompe) o acesso( \\w+){0,3} (imediatamente|na hora)"
-    },
-    "fonte": "08-recurring.md#Cancelamento e perda de conta"
-  },
-  {
-    "pergunta": "Qual número de cartão de teste simula um cartão vencido?",
-    "deve": {"número com final 0043": "4551 ?8700 ?0000 ?0043"},
+    "pergunta": "Moro em Recife. Quanto preciso gastar para ter frete grátis?",
+    "deve": {"só Sul e Sudeste": "\\bsul\\b.*\\bsudeste\\b"},
     "nao_pode": {},
-    "fonte": "09-payment-tests.md#Cenários Cielo (guia portátil, seção 15)"
+    "fonte": "03-entregas.md#Frete grátis"
   },
   {
     "pergunta": "Como ter certeza de que consigo recuperar os dados depois de um desastre?",
     "deve": {"testar a restauração": "restore|restaur"},
     "nao_pode": {},
-    "fonte": "13-deploy.md#Backup e restore"
+    "fonte": "07-operacao.md#Backup e restore"
   },
   {
     "pergunta": "Qual é a política de férias da empresa?",
