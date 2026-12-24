@@ -1,8 +1,11 @@
 import json
 from pathlib import Path
 
+import groq
+import httpx
 import pytest
 
+import avaliar_respostas
 from avaliar_respostas import conferir
 
 CASOS = {
@@ -62,3 +65,26 @@ def test_conferir(pergunta, texto, cita, problemas):
     caso = CASOS[pergunta]
     fontes = f"[1] {caso['fonte'] or 'a.md#S'}" if cita else "Nenhuma fonte citada."
     assert len(conferir(caso, f"{texto}\n\n{fontes}")) == problemas
+
+
+@pytest.mark.parametrize("limite, para", [("requests per day (RPD)", True), ("tokens per minute", False)])
+def test_so_o_limite_diario_interrompe_a_rodada(monkeypatch, capsys, limite, para):
+    chamadas = []
+
+    def recusar(pergunta, cliente):
+        chamadas.append(pergunta)
+        resposta = httpx.Response(429, request=httpx.Request("POST", "http://teste"))
+        raise groq.RateLimitError(limite, response=resposta, body=None)
+
+    fontes = [{"id": caso["fonte"]} for caso in CASOS.values()]
+    monkeypatch.setattr(avaliar_respostas, "indexar", lambda: (fontes, None))
+    monkeypatch.setattr(avaliar_respostas, "termos_tecnicos", recusar)
+    monkeypatch.setattr(groq, "Groq", lambda **_: None)
+    if para:
+        with pytest.raises(SystemExit, match="cota diária"):
+            avaliar_respostas.main()
+        assert len(chamadas) == 1
+    else:
+        avaliar_respostas.main()
+        assert len(chamadas) == len(CASOS)
+        assert "sem resposta da Groq: 10 de 10" in capsys.readouterr().out

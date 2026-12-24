@@ -39,6 +39,11 @@ def main():
             trechos = [t for _, t in buscar(caso["pergunta"], indice, termos=termos)]
             resposta = responder(caso["pergunta"], trechos, cliente)
         except groq.APIError as erro:
+            if "per day" in str(erro):  # o limite por minuto passa sozinho; o diário, não
+                raise SystemExit(
+                    f"\nA cota diária da Groq acabou em: {caso['pergunta']}\n"
+                    f"Rodada interrompida, sem nota. Tente de novo mais tarde.\n{erro}"
+                )
             total["sem resposta da Groq"] += 1
             print(f"\n[sem resposta da Groq] {caso['pergunta']}\n{erro}", flush=True)
             continue
